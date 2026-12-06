@@ -146,6 +146,7 @@ h1, h2, h3, h4 {
 
 /* LAYOUT: DESKTOP */
 .dashboard-layout {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 340px;
   gap: 30px;
@@ -153,6 +154,13 @@ h1, h2, h3, h4 {
   margin: 0 auto;
   padding: 30px;
   align-items: start;
+  background: linear-gradient(
+    90deg,
+    #1E1E1C 0%,
+    #1E1E1C 45%,
+    rgba(216, 200, 179, 0.22) 82%,
+    rgba(216, 200, 179, 0.45) 100%
+  );
 }
 
 .setup-sidebar {
