@@ -1,31 +1,34 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap');
 
 :root {
-  --bg-main: #121212;
-  --bg-sidebar: #18181b;
-  --bg-card: #27272a;
-  --bg-hover: #3f3f46;
-  
-  --border-soft: #3f3f46;
-  --border-focus: #8b5cf6;
-  
-  --text-main: #f4f4f5;
-  --text-muted: #a1a1aa;
-  
-  --primary-color: #8b5cf6;
-  --primary-hover: #7c3aed;
-  
+  /* Charcoal surfaces */
+  --bg-main: #111315;
+  --bg-sidebar: #171a1d;
+  --bg-card: #1f2328;
+  --bg-hover: #2a2f36;
+
+  /* Sand primary text & soft highlights */
+  --text-main: #ede4d3;
+  --text-muted: #b8ad99;
+
+  /* Electric blue used selectively for primary actions & focus */
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+
+  --border-soft: #2e343b;
+  --border-focus: var(--primary-color);
+
   --success-color: #10b981;
   --danger-color: #f43f5e;
   --warning-color: #f59e0b;
-  
+
   --status-present-bg: rgba(16, 185, 129, 0.15);
   --status-absent-bg: rgba(244, 63, 94, 0.15);
   --status-cancel-bg: rgba(245, 158, 11, 0.15);
 
   --font-heading: 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
-  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.2);
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -74,7 +77,7 @@ h1, h2, h3, h4 {
   align-items: center;
   min-height: 100vh;
   padding: 20px;
-  background: radial-gradient(circle at top right, #1f1f2e, var(--bg-main));
+  background: radial-gradient(circle at top right, #181c20, var(--bg-main));
 }
 
 .auth-card {
@@ -95,6 +98,25 @@ h1, h2, h3, h4 {
 .auth-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
 
 /* TOP NAVIGATION */
+
+.pour-scroll-track {
+  position: sticky;
+  top: 62px;
+  z-index: 95;
+  width: 100%;
+  height: 3px;
+  background: rgba(237, 228, 211, 0.08);
+  overflow: hidden;
+}
+
+.pour-scroll-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  transition: width 0.08s linear;
+}
+
+
 .top-nav {
   display: flex;
   justify-content: space-between;
@@ -111,8 +133,8 @@ h1, h2, h3, h4 {
 .nav-left h1 { font-size: 1.25rem; font-weight: 600; }
 
 .target-badge {
-  background: rgba(139, 92, 246, 0.15);
-  color: #c4b5fd;
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
   padding: 4px 10px;
   border-radius: 20px;
   font-size: 0.8rem;
@@ -223,7 +245,7 @@ input, select {
 input:focus, select:focus {
   outline: none;
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
 }
 
 button {
@@ -524,7 +546,7 @@ button:active {
 
   /* Setup Sidebar / Accordion */
   .setup-sidebar {
-    background: #1c1c20;
+    background: var(--bg-main);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
@@ -549,8 +571,8 @@ button:active {
 
   /* Segmented Step Cards */
   .setup-block {
-    background: #242429;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
     border-radius: 14px;
     padding: 14px;
     margin-bottom: 14px;
@@ -559,17 +581,18 @@ button:active {
   .setup-block label {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #e4e4e7;
+    color: var(--text-main);
     margin-bottom: 10px;
     display: flex;
     align-items: center;
     gap: 6px;
   }
 
-  .setup-block input, 
+  .setup-block input,
   .setup-block select {
-    background-color: #17171a;
-    border: 1px solid #333338;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
     border-radius: 10px;
     padding: 9px 12px;
     font-size: 0.82rem;

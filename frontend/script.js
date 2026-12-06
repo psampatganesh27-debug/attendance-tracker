@@ -155,6 +155,16 @@ async function logout() {
 document.addEventListener("DOMContentLoaded", () => {
   checkAuthStatus();
 
+  const pourFill = document.getElementById("pour-scroll-fill");
+  if (pourFill) {
+    window.addEventListener("scroll", () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      pourFill.style.width = `${pct}%`;
+    }, { passive: true });
+  }
+
+
   const extraDateInput = document.getElementById("extra-class-date");
   if (extraDateInput) {
     extraDateInput.value = new Date().toISOString().split("T")[0];
