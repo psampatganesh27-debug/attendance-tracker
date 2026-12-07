@@ -7,16 +7,16 @@
   --bg-card: #2B2B27;
   --bg-hover: #353530;
 
-  /* Sand ink lifted ~5% brighter + ~12% brighter headings/subheadings */
-  --text-main: #D6C6B0;
-  --text-heading: #E8DAC7;
-  --text-muted: #B3A48F;
+  /* Brightened Sand palette + ~14% brighter headings/subheadings */
+  --text-main: #DFD0BC;
+  --text-heading: #F3E7D7;
+  --text-muted: #C2B39E;
 
   /* Electric blue accent (#2F6BFF anchor) */
   --primary-color: #2F6BFF;
   --primary-hover: #2157DB;
 
-  --border-soft: rgba(214, 198, 176, 0.18);
+  --border-soft: rgba(223, 208, 188, 0.2);
   --border-focus: var(--primary-color);
 
   --success-color: #10b981;
@@ -43,9 +43,9 @@ body {
   background-image: linear-gradient(
     90deg,
     #1E1E1C 0%,
-    #1E1E1C 55%,
-    rgba(214, 198, 176, 0.10) 82%,
-    rgba(214, 198, 176, 0.19) 100%
+    #1E1E1C 52%,
+    rgba(223, 208, 188, 0.12) 80%,
+    rgba(223, 208, 188, 0.22) 100%
   );
   color: var(--text-main);
   font-family: var(--font-body);
@@ -89,9 +89,9 @@ h1, h2, h3, h4 {
     linear-gradient(
       90deg,
       #1E1E1C 0%,
-      #1E1E1C 55%,
-      rgba(214, 198, 176, 0.10) 82%,
-      rgba(214, 198, 176, 0.19) 100%
+      #1E1E1C 52%,
+      rgba(223, 208, 188, 0.12) 80%,
+      rgba(223, 208, 188, 0.22) 100%
     );
 }
 
@@ -117,7 +117,7 @@ h1, h2, h3, h4 {
   color: var(--text-heading);
   margin-bottom: 8px;
 }
-.auth-subtitle { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 25px; }
+.auth-subtitle { color: var(--text-heading); opacity: 0.82; font-size: 0.92rem; margin-bottom: 25px; }
 .auth-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
 
 /* POUR SCROLL PROGRESS BAR */
@@ -127,7 +127,7 @@ h1, h2, h3, h4 {
   z-index: 95;
   width: 100%;
   height: 3px;
-  background: rgba(214, 198, 176, 0.12);
+  background: rgba(223, 208, 188, 0.14);
   overflow: hidden;
 }
 
@@ -173,7 +173,7 @@ h1, h2, h3, h4 {
 }
 
 .nav-right { display: flex; align-items: center; gap: 20px; }
-.greeting { font-size: 0.9rem; color: var(--text-muted); }
+.greeting { font-size: 0.9rem; color: var(--text-main); }
 .greeting span { color: var(--text-heading); font-weight: 600; }
 
 /* Desktop defaults for mobile drawer controls */
@@ -257,7 +257,7 @@ details[open] .sidebar-header::after {
 .setup-block label {
   display: block;
   font-family: var(--font-heading);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--text-heading);
   margin-bottom: 8px;
 }
@@ -276,7 +276,7 @@ input, select {
 }
 
 input::placeholder {
-  color: rgba(214, 198, 176, 0.58);
+  color: rgba(223, 208, 188, 0.62);
 }
 
 .input-row { display: flex; gap: 10px; }
@@ -319,7 +319,7 @@ button:active {
   border: 1px solid var(--text-main);
 }
 .btn-secondary:hover {
-  background: rgba(214, 198, 176, 0.08);
+  background: rgba(223, 208, 188, 0.1);
 }
 
 .btn-success {
@@ -346,7 +346,7 @@ button:active {
   width: auto;
   padding: 8px 16px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-main);
   border: 1px solid var(--border-soft);
   border-radius: 8px;
 }
@@ -357,7 +357,7 @@ button:active {
 
 /* DASHBOARD */
 .main-dashboard { display: flex; flex-direction: column; gap: 36px; }
-.dashboard-section h2 { font-size: 1.25rem; margin-bottom: 18px; color: var(--text-heading); }
+.dashboard-section h2 { font-size: 1.28rem; margin-bottom: 18px; color: var(--text-heading); }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 
 .card {
@@ -374,11 +374,11 @@ button:active {
 
 .card:hover {
   transform: translateY(-5px);
-  border-color: rgba(214, 198, 176, 0.34);
+  border-color: rgba(223, 208, 188, 0.36);
 }
 
-.card h4 { font-size: 1.1rem; margin-bottom: 10px; color: var(--text-heading); }
-.card p { color: var(--text-muted); font-size: 0.9rem; }
+.card h4 { font-size: 1.12rem; margin-bottom: 10px; color: var(--text-heading); }
+.card p { color: var(--text-main); font-size: 0.9rem; }
 
 .pct {
   font-family: var(--font-heading);
@@ -414,7 +414,7 @@ button:active {
   padding: 40px;
   border-radius: 16px;
   text-align: center;
-  color: var(--text-muted);
+  color: var(--text-main);
   border: 1px dashed var(--border-soft);
 }
 
@@ -500,7 +500,7 @@ button:active {
 ========================================= */
 @media (max-width: 950px) {
   .pour-scroll-track {
-    top: 56px;
+    top: 86px;
   }
 
   .dashboard-layout {
@@ -513,13 +513,15 @@ button:active {
   .top-nav {
     padding: 10px 14px;
     flex-wrap: wrap;
-    gap: 8px;
+    row-gap: 8px;
+    column-gap: 8px;
   }
 
   .nav-left {
     display: flex;
     align-items: center;
     gap: 8px;
+    width: 100%;
   }
 
   .nav-left h1 {
@@ -529,20 +531,37 @@ button:active {
   .target-badge {
     font-size: 0.72rem;
     padding: 2px 7px;
-    margin-left: 4px;
+    margin-left: auto;
     white-space: nowrap;
   }
 
   .nav-right {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-left: auto;
+    gap: 8px;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin-right: auto;
+    background: var(--bg-card);
+    color: var(--text-heading);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    font-size: 1.05rem;
+    flex-shrink: 0;
   }
 
   .greeting {
-    font-size: 0.8rem;
-    max-width: 130px;
+    font-size: 0.82rem;
+    max-width: 140px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -550,23 +569,8 @@ button:active {
 
   .btn-logout {
     padding: 5px 10px;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     border-radius: 6px;
-  }
-
-  .mobile-menu-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    background: var(--bg-card);
-    color: var(--text-heading);
-    border: 1px solid var(--border-soft);
-    border-radius: 10px;
-    font-size: 1.15rem;
-    flex-shrink: 0;
   }
 
   .mobile-close-btn {
@@ -627,8 +631,9 @@ button:active {
   .main-dashboard { gap: 20px; }
 
   .dashboard-section h2 {
-    font-size: 1.1rem;
+    font-size: 1.12rem;
     margin-bottom: 12px;
+    color: var(--text-heading);
   }
 
   .card-grid {
@@ -642,7 +647,7 @@ button:active {
   }
 
   .card h4 {
-    font-size: 0.98rem;
+    font-size: 1rem;
     margin-bottom: 4px;
     white-space: nowrap;
     overflow: hidden;
@@ -655,12 +660,13 @@ button:active {
   }
 
   .card p {
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     line-height: 1.35;
+    color: var(--text-main);
   }
 
   .card .message {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     margin-top: 6px;
     line-height: 1.25;
   }
@@ -689,7 +695,7 @@ button:active {
 
   .sidebar-header {
     padding: 16px;
-    background: rgba(214, 198, 176, 0.04);
+    background: rgba(223, 208, 188, 0.05);
   }
 
   .sidebar-header h2 {
