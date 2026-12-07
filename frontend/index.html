@@ -19,8 +19,7 @@
       <div class="auth-icon">🎓</div>
       <h2>CampusTrack</h2>
       <p class="auth-subtitle">Your personal semester dashboard</p>
-      
-      <!-- Changed from div to form with an onsubmit handler -->
+
       <form class="auth-form" onsubmit="submitAuth(); return false;">
         <input type="text" id="auth-username" placeholder="Student Username" autocomplete="username" required>
         <input type="text" id="auth-pin" placeholder="4-Digit PIN" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" style="-webkit-text-security: disc;" required>
@@ -31,10 +30,9 @@
         </div>
 
         <div class="auth-actions">
-          <!-- Changed button type to submit and removed the onclick -->
           <button type="submit" id="btn-main-auth" class="btn-primary">Log In</button>
         </div>
-        
+
         <div class="auth-toggle">
           <span id="auth-toggle-text">New here? <a href="#" onclick="toggleAuthMode(); return false;">Create an account</a></span>
         </div>
@@ -50,10 +48,13 @@
 
   <!-- MAIN APPLICATION: DASHBOARD -->
   <div id="app-container" style="display: none;">
-    
+
     <!-- Top Navigation -->
     <nav class="top-nav">
       <div class="nav-left">
+        <button type="button" id="btn-mobile-menu" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open Setup Menu">
+          ☰
+        </button>
         <span class="logo-icon">🎓</span>
         <h1>CampusTrack</h1>
         <span class="target-badge" id="nav-target-badge">🎯 80%</span>
@@ -69,7 +70,7 @@
     </div>
 
     <main class="dashboard-layout">
-      
+
       <!-- Primary Content (Today's Classes & Overview) -->
       <div class="main-dashboard">
 
@@ -95,21 +96,27 @@
             </select>
           </div>
           <div id="history-list" class="history-list-container">
-             <!-- Remains empty until a subject is selected -->
+            <!-- Remains empty until a subject is selected -->
           </div>
         </section>
 
       </div>
 
-      <!-- Collapsible Setup Panel (Sidebar on Desktop, Bottom Accordion on Mobile) -->
-      <aside class="setup-sidebar">
+      <!-- Backdrop for Mobile Drawer -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
+      <!-- Collapsible Setup Panel (Sidebar on Desktop, Slide-Over Drawer on Mobile) -->
+      <aside class="setup-sidebar" id="setup-sidebar">
         <details class="sidebar-collapsible" open>
           <summary class="sidebar-header">
             <h2>⚙️ Semester Setup & Tools</h2>
+            <button type="button" class="mobile-close-btn" onclick="event.preventDefault(); closeMobileSidebar();" aria-label="Close Setup Menu">
+              ✕
+            </button>
           </summary>
-          
+
           <div class="sidebar-scroll">
-            
+
             <section class="setup-block">
               <label>📚 1. Add Subjects</label>
               <form id="add-subject-form">
@@ -144,13 +151,13 @@
                 </select>
                 <div class="input-row">
                   <select id="sched-day" required>
-                   <option value="0">Monday</option>
-                   <option value="1">Tuesday</option>
-                   <option value="2">Wednesday</option>
-                   <option value="3">Thursday</option>
-                   <option value="4">Friday</option>
-                   <option value="5">Saturday</option>
-                   <option value="6">Sunday</option>
+                    <option value="0">Monday</option>
+                    <option value="1">Tuesday</option>
+                    <option value="2">Wednesday</option>
+                    <option value="3">Thursday</option>
+                    <option value="4">Friday</option>
+                    <option value="5">Saturday</option>
+                    <option value="6">Sunday</option>
                   </select>
                   <input type="number" id="sched-count" min="1" max="10" value="1" required title="Classes per day">
                 </div>
@@ -208,7 +215,7 @@
     </main>
   </div>
 
-<!-- Global Toast Notifications -->
+  <!-- Global Toast Notifications -->
   <div id="toast-container" class="toast-stack"></div>
 
   <script src="/frontend/script.js"></script>

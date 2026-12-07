@@ -6,59 +6,92 @@ function toggleAuthMode() {
   const targetContainer = document.getElementById('target-pct-container');
   const mainBtn = document.getElementById('btn-main-auth');
   const toggleText = document.getElementById('auth-toggle-text');
-  
+
   if (isRegisterMode) {
-      targetContainer.style.display = 'block';
-      mainBtn.textContent = 'Create Account';
-      toggleText.innerHTML = 'Already have an account? <a href="#" onclick="toggleAuthMode(); return false;">Log In</a>';
+    targetContainer.style.display = 'block';
+    mainBtn.textContent = 'Create Account';
+    toggleText.innerHTML = 'Already have an account? <a href="#" onclick="toggleAuthMode(); return false;">Log In</a>';
   } else {
-      targetContainer.style.display = 'none';
-      mainBtn.textContent = 'Log In';
-      toggleText.innerHTML = 'New here? <a href="#" onclick="toggleAuthMode(); return false;">Create an account</a>';
+    targetContainer.style.display = 'none';
+    mainBtn.textContent = 'Log In';
+    toggleText.innerHTML = 'New here? <a href="#" onclick="toggleAuthMode(); return false;">Create an account</a>';
   }
 }
 
 function submitAuth() {
   if (isRegisterMode) {
-      handleAuth('register');
+    handleAuth('register');
   } else {
-      handleAuth('login');
+    handleAuth('login');
   }
 }
 
-async function checkAuthStatus() {
-    try {
-        const res = await fetch('/api/auth/me');
-        if (res.ok) {
-            const data = await res.json();
-            document.getElementById('auth-container').style.display = 'none';
-            document.getElementById('app-container').style.display = 'block';
-            document.getElementById('user-greeting').textContent = `👤 ${data.username}`;
-            
-            const badge = document.getElementById('nav-target-badge');
-            if (badge) {
-              const target = data.target_percentage ? parseInt(data.target_percentage) : 80;
-              badge.textContent = `🎯 Target: ${target}%`;
-            }
+// --- MOBILE SLIDE-OVER DRAWER LOGIC (<= 950px) ---
+function toggleMobileSidebar() {
+  const sidebar = document.getElementById('setup-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  const details = document.querySelector('.sidebar-collapsible');
+  if (!sidebar || !backdrop) return;
 
-            // On mobile, collapse setup by default
-            if (window.innerWidth <= 950) {
-              const details = document.querySelector('.sidebar-collapsible');
-              if (details) details.removeAttribute('open');
-            }
-            
-            fetchDashboard();
-            fetchTodayClasses();
-            populateSubjectDropdowns();
-        } else {
-            document.getElementById('auth-container').style.display = 'flex';
-            document.getElementById('app-container').style.display = 'none';
-        }
-    } catch (e) {
-        console.error("Auth check failed", e);
-        document.getElementById('auth-container').style.display = 'flex';
-        document.getElementById('app-container').style.display = 'none';
+  const isOpen = sidebar.classList.toggle('mobile-open');
+  backdrop.classList.toggle('active', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+
+  if (isOpen && details) {
+    details.setAttribute('open', '');
+  }
+}
+
+function closeMobileSidebar() {
+  const sidebar = document.getElementById('setup-sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (sidebar) sidebar.classList.remove('mobile-open');
+  if (backdrop) backdrop.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 950) {
+    closeMobileSidebar();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeMobileSidebar();
+  }
+});
+
+async function checkAuthStatus() {
+  try {
+    const res = await fetch('/api/auth/me');
+    if (res.ok) {
+      const data = await res.json();
+      closeMobileSidebar();
+      document.getElementById('auth-container').style.display = 'none';
+      document.getElementById('app-container').style.display = 'block';
+      document.getElementById('user-greeting').textContent = `👤 ${data.username}`;
+
+      const badge = document.getElementById('nav-target-badge');
+      if (badge) {
+        const target = data.target_percentage ? parseInt(data.target_percentage) : 80;
+        badge.textContent = `🎯 Target: ${target}%`;
+      }
+
+      fetchDashboard();
+      fetchTodayClasses();
+      populateSubjectDropdowns();
+    } else {
+      closeMobileSidebar();
+      document.getElementById('auth-container').style.display = 'flex';
+      document.getElementById('app-container').style.display = 'none';
     }
+  } catch (e) {
+    console.error("Auth check failed", e);
+    closeMobileSidebar();
+    document.getElementById('auth-container').style.display = 'flex';
+    document.getElementById('app-container').style.display = 'none';
+  }
 }
 
 let deferredPrompt = null;
@@ -99,57 +132,57 @@ window.addEventListener('appinstalled', () => {
 });
 
 async function handleAuth(action) {
-    const username = document.getElementById('auth-username').value.trim();
-    const pin = document.getElementById('auth-pin').value.trim();
-    const targetInput = document.getElementById('auth-target');
-    const target_percentage = targetInput ? parseFloat(targetInput.value) || 80.0 : 80.0;
-    
-    if (!username || !pin) return showToast("Enter both username and PIN", "error");
-    if (!/^\d{4}$/.test(pin)) return showToast("PIN must be exactly 4 digits", "error");
+  const username = document.getElementById('auth-username').value.trim();
+  const pin = document.getElementById('auth-pin').value.trim();
+  const targetInput = document.getElementById('auth-target');
+  const target_percentage = targetInput ? parseFloat(targetInput.value) || 80.0 : 80.0;
 
-    const payload = { username, pin };
-    if (action === 'register') {
-      payload.target_percentage = target_percentage;
-    }
+  if (!username || !pin) return showToast("Enter both username and PIN", "error");
+  if (!/^\d{4}$/.test(pin)) return showToast("PIN must be exactly 4 digits", "error");
 
-    try {
-        const res = await fetch(`/api/auth/${action}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        
-        const data = await res.json();
-        if (res.ok) {
-            showToast(data.message, "success");
-            checkAuthStatus(); 
-        } else {
-            showToast(data.error || "Authentication failed", "error");
-        }
-    } catch (err) {
-        showToast("Network error during authentication", "error");
+  const payload = { username, pin };
+  if (action === 'register') {
+    payload.target_percentage = target_percentage;
+  }
+
+  try {
+    const res = await fetch(`/api/auth/${action}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      showToast(data.message, "success");
+      checkAuthStatus();
+    } else {
+      showToast(data.error || "Authentication failed", "error");
     }
+  } catch (err) {
+    showToast("Network error during authentication", "error");
+  }
 }
 
 async function logout() {
-    try {
-        await fetch('/api/auth/logout', { method: 'POST' });
-        
-        // 1. Clear credentials
-        document.getElementById('auth-username').value = '';
-        document.getElementById('auth-pin').value = '';
-        
-        // 2. Erase Ghost Data & reset to skeletons
-        document.getElementById("today-classes-list").innerHTML = '<div class="loading-skeleton"></div>';
-        document.getElementById("subject-cards-list").innerHTML = '<div class="loading-skeleton"></div>';
-        document.getElementById("history-list").innerHTML = '';
-        document.getElementById('user-greeting').textContent = '';
-        
-        showToast("Logged out successfully", "info");
-        checkAuthStatus(); 
-    } catch (e) {
-        showToast("Failed to logout cleanly", "error");
-    }
+  try {
+    await fetch('/api/auth/logout', { method: 'POST' });
+
+    // 1. Clear credentials
+    document.getElementById('auth-username').value = '';
+    document.getElementById('auth-pin').value = '';
+
+    // 2. Erase Ghost Data & reset to skeletons
+    document.getElementById("today-classes-list").innerHTML = '<div class="loading-skeleton"></div>';
+    document.getElementById("subject-cards-list").innerHTML = '<div class="loading-skeleton"></div>';
+    document.getElementById("history-list").innerHTML = '';
+    document.getElementById('user-greeting').textContent = '';
+
+    showToast("Logged out successfully", "info");
+    checkAuthStatus();
+  } catch (e) {
+    showToast("Failed to logout cleanly", "error");
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -163,7 +196,6 @@ document.addEventListener("DOMContentLoaded", () => {
       pourFill.style.width = `${pct}%`;
     }, { passive: true });
   }
-
 
   const extraDateInput = document.getElementById("extra-class-date");
   if (extraDateInput) {
@@ -202,7 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ start_date, end_date, description })
     });
-    
+
     if (res.ok) {
       showToast("Holiday range added successfully", "success");
       document.getElementById("holiday-start").value = "";
@@ -322,7 +354,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await fetch("/api/auth/delete-account", { method: "POST" });
       if (res.ok) {
         showToast("Account deleted forever.", "info");
-        checkAuthStatus(); 
+        checkAuthStatus();
       } else {
         showToast("Failed to delete account", "error");
       }
@@ -347,7 +379,7 @@ async function populateSubjectDropdowns() {
     const res = await fetch("/api/dashboard");
     if (res.status === 401) return checkAuthStatus();
     const subjects = await res.json();
-    
+
     let optionsHTML = '<option value="">-- Choose a Subject --</option>';
     subjects.forEach(sub => {
       optionsHTML += `<option value="${sub.subject_id}">${sub.subject_name}</option>`;
@@ -389,7 +421,7 @@ async function fetchDashboard() {
       <h4>${sub.subject_name}</h4>
       <div class="pct">${sub.percentage}%</div>
       <p style="margin-bottom: 4px;"><strong>Conducted:</strong> ${sub.attended} / ${sub.conducted}</p>
-      <p style="font-size: 0.85rem; color: #a1a1aa; margin-bottom: 8px;"><strong>Total Scheduled:</strong> ${sub.total_semester || 0}</p>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;"><strong>Total Scheduled:</strong> ${sub.total_semester || 0}</p>
       <div class="message">${sub.message}</div>
     `;
     container.appendChild(card);
@@ -419,11 +451,11 @@ async function fetchTodayClasses() {
       <h4>${cls.subject_name} ${classNumber > 1 ? `(Session ${classNumber})` : ""}</h4>
       <p>Status: <strong>${cls.status}</strong></p>
       <div class="status-btns">
-        <button class="btn-present ${cls.status === 'PRESENT' ? 'active' : ''}" 
+        <button class="btn-present ${cls.status === 'PRESENT' ? 'active' : ''}"
                 onclick="handleMarkAttendance(${cls.log_id}, 'PRESENT', '${cls.status}', this)">Present</button>
-        <button class="btn-absent ${cls.status === 'ABSENT' ? 'active' : ''}" 
+        <button class="btn-absent ${cls.status === 'ABSENT' ? 'active' : ''}"
                 onclick="handleMarkAttendance(${cls.log_id}, 'ABSENT', '${cls.status}', this)">Absent</button>
-        <button class="btn-cancel ${cls.status === 'CANCELLED' ? 'active' : ''}" 
+        <button class="btn-cancel ${cls.status === 'CANCELLED' ? 'active' : ''}"
                 onclick="handleMarkAttendance(${cls.log_id}, 'CANCELLED', '${cls.status}', this)">Cancel</button>
       </div>
     `;
@@ -439,8 +471,8 @@ async function handleMarkAttendance(logId, newStatus, currentStatus, buttonEleme
   buttonElement.classList.add('active');
 
   parentDiv.querySelectorAll('button').forEach(btn => {
-      const btnStatus = btn.textContent.toUpperCase();
-      btn.setAttribute('onclick', `handleMarkAttendance(${logId}, '${btnStatus}', '${newStatus}', this)`);
+    const btnStatus = btn.textContent.toUpperCase();
+    btn.setAttribute('onclick', `handleMarkAttendance(${logId}, '${btnStatus}', '${newStatus}', this)`);
   });
 
   try {
@@ -451,7 +483,7 @@ async function handleMarkAttendance(logId, newStatus, currentStatus, buttonEleme
     });
 
     if (res.ok) {
-      fetchDashboard(); 
+      fetchDashboard();
     } else {
       throw new Error("Server rejected update");
     }
@@ -463,74 +495,74 @@ async function handleMarkAttendance(logId, newStatus, currentStatus, buttonEleme
 }
 
 async function loadHistory() {
-    const subjectId = document.getElementById('history-subject-id').value;
-    const container = document.getElementById('history-list');
-    
-    if (!subjectId) {
-        container.innerHTML = '<p class="empty-state">Select a subject above to view past classes.</p>';
-        return;
+  const subjectId = document.getElementById('history-subject-id').value;
+  const container = document.getElementById('history-list');
+
+  if (!subjectId) {
+    container.innerHTML = '<p class="empty-state">Select a subject above to view past classes.</p>';
+    return;
+  }
+
+  container.innerHTML = '<p class="empty-state">Loading past records...</p>';
+
+  try {
+    const response = await fetch(`/api/history/${subjectId}`);
+    const logs = await response.json();
+
+    if (logs.length === 0) {
+      container.innerHTML = '<p class="empty-state">No past classes found for this subject.</p>';
+      return;
     }
-    
-    container.innerHTML = '<p class="empty-state">Loading past records...</p>';
-    
-    try {
-        const response = await fetch(`/api/history/${subjectId}`);
-        const logs = await response.json();
-        
-        if (logs.length === 0) {
-            container.innerHTML = '<p class="empty-state">No past classes found for this subject.</p>';
-            return;
-        }
-        
-        let html = '<div style="display: flex; flex-direction: column; gap: 10px;">';
-        logs.forEach(log => {
-            html += `
-                <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; padding: 15px; margin-bottom: 0;">
-                    <div><strong>${log.class_date}</strong> &rarr; <strong>${log.status}</strong></div>
-                    <div class="status-btns" style="display: flex; gap: 8px; margin-top: 0;">
-                        <button class="btn-present ${log.status === 'PRESENT' ? 'active' : ''}" 
-                                onclick="updateHistoryStatus(${log.log_id}, 'PRESENT', '${log.status}')">Present</button>
-                        <button class="btn-absent ${log.status === 'ABSENT' ? 'active' : ''}" 
-                                onclick="updateHistoryStatus(${log.log_id}, 'ABSENT', '${log.status}')">Absent</button>
-                        <button class="btn-cancel ${log.status === 'CANCELLED' ? 'active' : ''}" 
-                                onclick="updateHistoryStatus(${log.log_id}, 'CANCELLED', '${log.status}')">Cancel</button>
-                    </div>
-                </div>
-            `;
-        });
-        html += '</div>';
-        container.innerHTML = html;
-    } catch (error) {
-        console.error("Error loading history:", error);
-        container.innerHTML = '<p class="empty-state" style="color: var(--danger-color);">Failed to load history.</p>';
-    }
+
+    let html = '<div style="display: flex; flex-direction: column; gap: 10px;">';
+    logs.forEach(log => {
+      html += `
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; padding: 15px; margin-bottom: 0;">
+          <div><strong>${log.class_date}</strong> &rarr; <strong>${log.status}</strong></div>
+          <div class="status-btns" style="display: flex; gap: 8px; margin-top: 0;">
+            <button class="btn-present ${log.status === 'PRESENT' ? 'active' : ''}"
+                    onclick="updateHistoryStatus(${log.log_id}, 'PRESENT', '${log.status}')">Present</button>
+            <button class="btn-absent ${log.status === 'ABSENT' ? 'active' : ''}"
+                    onclick="updateHistoryStatus(${log.log_id}, 'ABSENT', '${log.status}')">Absent</button>
+            <button class="btn-cancel ${log.status === 'CANCELLED' ? 'active' : ''}"
+                    onclick="updateHistoryStatus(${log.log_id}, 'CANCELLED', '${log.status}')">Cancel</button>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  } catch (error) {
+    console.error("Error loading history:", error);
+    container.innerHTML = '<p class="empty-state" style="color: var(--danger-color);">Failed to load history.</p>';
+  }
 }
 
 async function updateHistoryStatus(logId, newStatus, currentStatus) {
-    if (currentStatus === newStatus) {
-        showToast(`Already marked as ${newStatus}`, "info");
-        return;
-    }
+  if (currentStatus === newStatus) {
+    showToast(`Already marked as ${newStatus}`, "info");
+    return;
+  }
 
-    try {
-        const response = await fetch(`/api/attendance/${logId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: newStatus })
-        });
-        
-        if (response.ok) {
-            showToast(`Record updated to ${newStatus}`, "success");
-            loadHistory(); 
-            fetchDashboard(); 
-            fetchTodayClasses(); 
-        } else {
-            showToast("Failed to update status.", "error");
-        }
-    } catch (error) {
-        console.error("Error updating status:", error);
-        showToast("Network error while updating.", "error");
+  try {
+    const response = await fetch(`/api/attendance/${logId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus })
+    });
+
+    if (response.ok) {
+      showToast(`Record updated to ${newStatus}`, "success");
+      loadHistory();
+      fetchDashboard();
+      fetchTodayClasses();
+    } else {
+      showToast("Failed to update status.", "error");
     }
+  } catch (error) {
+    console.error("Error updating status:", error);
+    showToast("Network error while updating.", "error");
+  }
 }
 
 // Register PWA Service Worker
