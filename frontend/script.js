@@ -482,14 +482,25 @@ async function fetchDashboard() {
   }
 
   data.forEach((sub) => {
+    const hasNoClasses = sub.status === "NO_CLASSES" || sub.conducted === 0;
+    const displayPct = hasNoClasses ? "—" : `${sub.percentage}%`;
+
+    let displayMessage = sub.message;
+    if (hasNoClasses) {
+      displayMessage =
+        (sub.total_semester || 0) === 0
+          ? "No classes scheduled yet"
+          : "No classes conducted yet";
+    }
+
     const card = document.createElement("div");
     card.className = `card ${sub.status}`;
     card.innerHTML = `
       <h4>${sub.subject_name}</h4>
-      <div class="pct">${sub.percentage}%</div>
+      <div class="pct">${displayPct}</div>
       <p style="margin-bottom: 4px;"><strong>Conducted:</strong> ${sub.attended} / ${sub.conducted}</p>
       <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;"><strong>Total Scheduled:</strong> ${sub.total_semester || 0}</p>
-      <div class="message">${sub.message}</div>
+      <div class="message">${displayMessage}</div>
     `;
     container.appendChild(card);
   });
