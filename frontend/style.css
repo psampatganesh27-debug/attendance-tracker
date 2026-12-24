@@ -690,6 +690,44 @@ button:active {
   }
 }
 
+button.target-badge {
+  width: auto;
+  cursor: pointer;
+}
+
+.target-editor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+.target-editor input {
+  width: 74px;
+  margin-bottom: 0;
+  padding: 4px 8px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+.target-editor button {
+  width: auto;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+}
+
+.btn-target-save {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.btn-target-cancel {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+}
+
 /* =========================================
    MOBILE-FIRST APP SHELL (<= 950px)
 ========================================= */

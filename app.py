@@ -288,8 +288,7 @@ def get_dashboard():
         conducted = db.fetchone("SELECT COUNT(*) as c FROM attendance_logs WHERE subject_id = ? AND user_id = ? AND status IN ('PRESENT', 'ABSENT')", (sub['id'], current_user.id))['c']
         attended = db.fetchone("SELECT COUNT(*) as c FROM attendance_logs WHERE subject_id = ? AND user_id = ? AND status = 'PRESENT'", (sub['id'], current_user.id))['c']
         
-        target = (sub.get('target_percentage') or (user_target * 100.0)) / 100.0
-        stats = calculate_stats(attended, conducted, total_semester, target)
+        stats = calculate_stats(attended, conducted, total_semester, user_target)
         summary.append({
             "subject_id": sub['id'], 
             "subject_name": sub['name'], 
@@ -300,6 +299,30 @@ def get_dashboard():
         })
     db.close()
     return jsonify(summary)
+
+@app.route('/api/auth/target', methods=['PATCH'])
+@login_required
+def update_target_percentage():
+    data = request.get_json(silent=True) or {}
+    try:
+        target = float(data.get('target_percentage'))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid target percentage"}), 400
+
+    if target < 10 or target > 100:
+        return jsonify({"error": "Target must be between 10% and 100%"}), 400
+
+    db = get_db()
+    try:
+        db.execute(
+            "UPDATE users SET target_percentage = ? WHERE id = ?",
+            (target, current_user.id)
+        )
+        return jsonify({"message": "Target updated", "target_percentage": target})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        db.close()
 
 @app.route('/api/today', methods=['GET'])
 @login_required

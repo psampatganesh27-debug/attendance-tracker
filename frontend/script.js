@@ -75,13 +75,7 @@ async function checkAuthStatus() {
       document.getElementById("user-greeting").textContent =
         `👤 ${data.username}`;
 
-      const badge = document.getElementById("nav-target-badge");
-      if (badge) {
-        const target = data.target_percentage
-          ? parseInt(data.target_percentage)
-          : 80;
-        badge.textContent = `🎯 Target: ${target}%`;
-      }
+      setTargetBadge(data.target_percentage ?? 80);
 
       fetchDashboard();
       fetchTodayClasses();
@@ -724,4 +718,67 @@ if ("serviceWorker" in navigator) {
       console.log("ServiceWorker registration failed:", err);
     });
   });
+}
+
+let currentTargetPercentage = 80;
+
+function setTargetBadge(target) {
+  const parsed = Number(target);
+  currentTargetPercentage = Number.isFinite(parsed) ? parsed : 80;
+  const badge = document.getElementById("nav-target-badge");
+  if (badge) {
+    badge.textContent = `🎯 Target: ${currentTargetPercentage}%`;
+  }
+}
+
+function openTargetEditor() {
+  const badge = document.getElementById("nav-target-badge");
+  const editor = document.getElementById("target-editor");
+  const input = document.getElementById("target-input");
+  if (!badge || !editor || !input) return;
+
+  input.value = currentTargetPercentage;
+  badge.style.display = "none";
+  editor.style.display = "inline-flex";
+  input.focus();
+  input.select();
+}
+
+function closeTargetEditor() {
+  const badge = document.getElementById("nav-target-badge");
+  const editor = document.getElementById("target-editor");
+  if (editor) editor.style.display = "none";
+  if (badge) badge.style.display = "";
+}
+
+async function saveTargetPercentage(e) {
+  e.preventDefault();
+  const input = document.getElementById("target-input");
+  const value = parseFloat(input.value);
+
+  if (!Number.isFinite(value) || value < 10 || value > 100) {
+    showToast("Target must be between 10% and 100%", "error");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/auth/target", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target_percentage: value }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || "Failed to update target", "error");
+      return;
+    }
+
+    setTargetBadge(data.target_percentage ?? 80);
+    closeTargetEditor();
+    showToast(`Target updated to ${data.target_percentage}%`, "success");
+    fetchDashboard();
+  } catch (err) {
+    console.error(err);
+    showToast("Network error updating target", "error");
+  }
 }
