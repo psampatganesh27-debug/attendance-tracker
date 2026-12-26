@@ -732,6 +732,11 @@ button.target-badge {
    MOBILE-FIRST APP SHELL (<= 950px)
 ========================================= */
 @media (max-width: 950px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
   .pour-scroll-track {
     top: 86px;
   }
@@ -741,6 +746,8 @@ button.target-badge {
     flex-direction: column;
     padding: 14px 12px;
     gap: 20px;
+    width: 100%;
+    max-width: 100%;
   }
 
   .top-nav {
@@ -861,10 +868,6 @@ button.target-badge {
     transform: translateX(0);
   }
 
-  .main-dashboard {
-    gap: 20px;
-  }
-
   .dashboard-section h2 {
     font-size: 1.12rem;
     margin-bottom: 12px;
@@ -872,21 +875,24 @@ button.target-badge {
   }
 
   .card-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    width: 100%;
   }
 
   .card {
-    padding: 14px 12px;
+    padding: 12px 10px;
     border-radius: 14px;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .card h4 {
-    font-size: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.25;
     margin-bottom: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .pct {
